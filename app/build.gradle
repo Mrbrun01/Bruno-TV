@@ -1,0 +1,26 @@
+plugins { id 'com.android.application' }
+
+android {
+    namespace 'com.bruno.tv'
+    compileSdk 37
+    defaultConfig {
+        applicationId 'com.bruno.tv'
+        minSdk 23
+        targetSdk 37
+        versionCode 1
+        versionName '1.0'
+    }
+    // Clave fija para que cada versión nueva se instale encima de la anterior.
+    signingConfigs {
+        debug {
+            storeFile file('debug.keystore')
+            storePassword 'android'
+            keyAlias 'androiddebugkey'
+            keyPassword 'android'
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}

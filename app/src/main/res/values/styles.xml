@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="App" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:colorAccent">#ffff7a00</item>
+    </style>
+    <style name="AppLight" parent="@android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:colorAccent">#ffff7a00</item>
+    </style>
+</resources>
