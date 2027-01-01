@@ -40,7 +40,7 @@ final class WebSocket {
         }
     }
 
-    /** java.util.Base64 no existe antes de Android 8. */
+    /** Sin java.util.Base64 para no depender de nada en las pruebas. */
     static String base64(byte[] data) {
         String abc = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
         StringBuilder s = new StringBuilder();

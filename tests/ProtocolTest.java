@@ -117,7 +117,7 @@ public class ProtocolTest {
         samsung();
         lg();
         androidTv();
-        infrared();
+        xiaomi();
         System.out.println("TODO CORRECTO");
     }
 
@@ -215,13 +215,16 @@ public class ProtocolTest {
         tv.close();
     }
 
-    static void infrared() {
-        for (int b = 0; b < Infrared.BRANDS.length; b++) {
-            for (Key k : Key.values()) {
-                Infrared.Signal s = Infrared.signal(b, k);
-                if (s != null) for (int v : s.pattern) if (v <= 0) throw new AssertionError("IR");
-            }
-        }
-        if (Infrared.signal(0, Key.POWER).pattern.length != 67) throw new AssertionError("IR");
+    static void xiaomi() throws Exception {
+        int port = serve(false, s -> {
+            seen.add(head(s.getInputStream()).split("\r\n")[0]);
+            s.getOutputStream().write("HTTP/1.1 200 OK\r\nContent-Length: 0\r\nConnection: close\r\n\r\n".getBytes());
+            s.close();
+        });
+        XiaomiTv tv = new XiaomiTv("127.0.0.1", port);
+        tv.connect();
+        expect("GET /request?action=isalive");
+        tv.send(Key.OK);
+        expect("keycode=enter");
     }
 }

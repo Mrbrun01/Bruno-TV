@@ -1,6 +1,6 @@
 # Bruno TV
 
-Mando a distancia para la tele desde el móvil (Android 6 o posterior).
+Mando a distancia para la tele desde el móvil (Android 15 o posterior, incluidos los Xiaomi con HyperOS 2 o posterior).
 
 ## Descargar
 Abre **Releases** en este repositorio, descarga `BrunoTV.apk` en el móvil e instálalo.
@@ -12,9 +12,10 @@ Abre **Releases** en este repositorio, descarga `BrunoTV.apk` en el móvil e ins
 | Samsung (2016 o posterior) | WiFi | Aceptar el aviso en la tele |
 | LG webOS | WiFi | Aceptar el aviso en la tele |
 | Roku | WiFi | Permitir el control por apps móviles |
-| Samsung, LG, Sony, Philips | Infrarrojos | Solo móviles con emisor IR |
+| Xiaomi Mi TV con sistema chino | WiFi | Nada (sin silencio, canales, números ni multimedia) |
+| Xiaomi TV / TV Box con Google TV | WiFi | Como cualquier Android TV |
 
-No es compatible con Fire TV ni con teles sin WiFi cuando el móvil no tiene infrarrojos.
+No es compatible con Fire TV ni con teles sin WiFi.
 Por WiFi, el móvil y la tele deben estar en la misma red. Encender una tele apagada
 por WiFi depende del modelo y de sus ajustes de reposo.
 

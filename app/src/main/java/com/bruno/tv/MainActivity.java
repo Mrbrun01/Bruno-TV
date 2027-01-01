@@ -3,7 +3,6 @@ package com.bruno.tv;
 import android.app.Activity;
 import android.app.Dialog;
 import android.content.ComponentName;
-import android.content.Context;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.content.res.ColorStateList;
@@ -14,7 +13,6 @@ import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
 import android.graphics.drawable.RippleDrawable;
-import android.hardware.ConsumerIrManager;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
@@ -26,6 +24,7 @@ import android.text.TextUtils;
 import android.view.HapticFeedbackConstants;
 import android.view.View;
 import android.view.Window;
+import android.view.WindowInsetsController;
 import android.widget.EditText;
 import android.widget.HorizontalScrollView;
 import android.widget.ImageButton;
@@ -34,13 +33,13 @@ import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
 import com.bruno.tv.net.AndroidTv;
-import com.bruno.tv.net.Infrared;
 import com.bruno.tv.net.Key;
 import com.bruno.tv.net.LgTv;
 import com.bruno.tv.net.RokuTv;
 import com.bruno.tv.net.SamsungTv;
 import com.bruno.tv.net.Scanner;
 import com.bruno.tv.net.Tv;
+import com.bruno.tv.net.XiaomiTv;
 import java.net.Inet4Address;
 import java.net.InetAddress;
 import java.net.NetworkInterface;
@@ -66,7 +65,6 @@ public class MainActivity extends Activity implements Tv.Host {
     // Estáticos: la conexión sobrevive al cambiar de tema.
     private static final ExecutorService IO = Executors.newSingleThreadExecutor();
     private static Tv tv;
-    private static int irBrand = -1;
     private static String state = "Sin tele conectada";
     private static MainActivity current;
 
@@ -119,11 +117,11 @@ public class MainActivity extends Activity implements Tv.Host {
         setTheme(dark ? R.style.App : R.style.AppLight);
         super.onCreate(saved);
         current = this;
-        getWindow().setStatusBarColor(bg);
-        getWindow().setNavigationBarColor(bg);
-        // Iconos oscuros en las barras con fondo claro.
-        getWindow().getDecorView().setSystemUiVisibility(dark ? 0
-                : View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);
+        // Iconos oscuros en las barras del sistema cuando el fondo es claro.
+        int bars = WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS
+                | WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS;
+        getWindow().getDecorView();
+        getWindow().getInsetsController().setSystemBarsAppearance(dark ? 0 : bars, bars);
 
         LinearLayout screen = column();
         screen.setFitsSystemWindows(true);
@@ -151,7 +149,6 @@ public class MainActivity extends Activity implements Tv.Host {
         chip(header, "Buscar teles", true, this::search);
         chip(header, "Mis teles", false, this::savedMenu);
         chip(header, "Añadir por IP", false, this::addByAddress);
-        chip(header, "Infrarrojos", false, this::infraredMenu);
         chips.addView(header);
         screen.addView(chips);
 
@@ -160,9 +157,10 @@ public class MainActivity extends Activity implements Tv.Host {
         screen.addView(scroll, new LinearLayout.LayoutParams(-1, 0, 1));
         setContentView(screen);
 
-        if (tv == null && irBrand < 0 && saved == null) {
+        if (tv == null && saved == null) {
             String last = tvs().getString("last", null);
-            if (last != null) use(last);
+            // La versión 1.0 podía guardar aquí un mando infrarrojo.
+            if (last != null && !last.startsWith("ir|")) use(last);
         }
     }
 
@@ -267,16 +265,6 @@ public class MainActivity extends Activity implements Tv.Host {
     }
 
     private void send(Key key) {
-        if (irBrand >= 0) {
-            ConsumerIrManager ir = (ConsumerIrManager) getSystemService(Context.CONSUMER_IR_SERVICE);
-            Infrared.Signal s = Infrared.signal(irBrand, key);
-            if (s == null) {
-                toast("Este botón no está disponible por infrarrojos en esta marca");
-            } else {
-                ir.transmit(s.frequency, s.pattern);
-            }
-            return;
-        }
         if (tv == null) {
             toast("Primero elige una tele");
             return;
@@ -285,6 +273,8 @@ public class MainActivity extends Activity implements Tv.Host {
         IO.execute(() -> {
             try {
                 target.send(key);
+            } catch (UnsupportedOperationException e) {
+                fail(e);
             } catch (Exception first) {
                 // La tele pudo cortar la conexión al quedarse en reposo: un reintento.
                 try {
@@ -364,34 +354,14 @@ public class MainActivity extends Activity implements Tv.Host {
         });
     }
 
-    private void infraredMenu() {
-        ConsumerIrManager ir = (ConsumerIrManager) getSystemService(Context.CONSUMER_IR_SERVICE);
-        if (ir == null || !ir.hasIrEmitter()) {
-            toast("Este móvil no tiene emisor de infrarrojos");
-            return;
-        }
-        menu("Infrarrojos: marca de la tele", Infrared.BRANDS, i -> {
-            disconnect();
-            irBrand = i;
-            tvs().edit().putString("last", "ir|" + i).apply();
-            status("Infrarrojos · " + Infrared.BRANDS[i]);
-        });
-    }
-
     private void disconnect() {
         Tv old = tv;
         tv = null;
-        irBrand = -1;
         if (old != null) old.close();
     }
 
     private void use(String entry) {
         String[] p = entry.split("\\|");
-        if (p[0].equals("ir")) {
-            irBrand = Integer.parseInt(p[1]);
-            status("Infrarrojos · " + Infrared.BRANDS[irBrand]);
-            return;
-        }
         if (!allowed(() -> use(entry))) return;
         int type = Integer.parseInt(p[0]);
         String host = p[1];
@@ -403,7 +373,8 @@ public class MainActivity extends Activity implements Tv.Host {
                 Tv next = type == 0 ? new AndroidTv(host, identity(), this)
                         : type == 1 ? new SamsungTv(host, this)
                         : type == 2 ? new LgTv(host, this)
-                        : new RokuTv(host);
+                        : type == 3 ? new RokuTv(host)
+                        : new XiaomiTv(host);
                 next.connect();
                 tv = next;
                 java.util.Set<String> list = new java.util.HashSet<>(

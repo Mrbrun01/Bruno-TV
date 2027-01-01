@@ -11,8 +11,8 @@ import java.util.concurrent.TimeUnit;
 
 /** Busca teles probando los puertos de cada marca en la red local (/24). */
 public final class Scanner {
-    public static final String[] TYPES = {"Android TV / Google TV", "Samsung", "LG", "Roku"};
-    private static final int[][] PORTS = {{6466}, {8002}, {3001, 3000}, {8060}};
+    public static final String[] TYPES = {"Android TV / Google TV", "Samsung", "LG", "Roku", "Xiaomi Mi TV (China)"};
+    private static final int[][] PORTS = {{6466}, {8002}, {3001, 3000}, {8060}, {6095}};
 
     public static final class Found {
         public final int type;

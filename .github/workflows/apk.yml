@@ -33,4 +33,4 @@ jobs:
       - name: Publicar descarga
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "v1.0-$GITHUB_RUN_NUMBER" BrunoTV.apk --title "Bruno TV 1.0 ($GITHUB_RUN_NUMBER)" --notes "Descarga BrunoTV.apk en el móvil e instálalo." --latest
+        run: gh release create "v1.1-$GITHUB_RUN_NUMBER" BrunoTV.apk --title "Bruno TV 1.1 ($GITHUB_RUN_NUMBER)" --notes "Descarga BrunoTV.apk en el móvil e instálalo." --latest
